@@ -1,0 +1,6 @@
+{
+  "name": "Rusty-Raju-Brixon",
+  "description": "Turnkey building construction, water proofing, grill work, painting, plumbing, electrical, house fencing, and turf making by Rusty-Raju-Brixon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
