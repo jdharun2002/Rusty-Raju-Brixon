@@ -198,6 +198,13 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
               <BrixonCrestLogo variant="plaque" className="w-16 h-auto shrink-0" />
               <div className="text-xs text-neutral-400 leading-relaxed">
                 <p className="text-sm font-medium text-white">{COMPANY_NAME}</p>
+                <a
+                  href={`mailto:${COMPANY_EMAIL}`}
+                  className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#E6C77A] hover:text-white transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span>{COMPANY_EMAIL}</span>
+                </a>
                 <p className="mt-1">
                   Monday – Saturday · 08:00 AM – 07:30 PM IST
                 </p>
