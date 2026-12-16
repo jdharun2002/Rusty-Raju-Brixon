@@ -8,6 +8,7 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 import { CraftsmanshipAndProjects } from './components/CraftsmanshipAndProjects';
+import { FeedbackSection } from './components/FeedbackSection';
 import { ContactEstimateSection } from './components/ContactEstimateSection';
 import { Footer } from './components/Footer';
 
@@ -43,6 +44,8 @@ export default function App() {
         />
 
         <CraftsmanshipAndProjects />
+
+        <FeedbackSection />
 
         <ContactEstimateSection
           selectedTrades={selectedTrades}

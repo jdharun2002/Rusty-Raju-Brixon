@@ -40,6 +40,7 @@ export interface ProjectCaseStudy {
 }
 
 export const COMPANY_NAME = 'Rusty-Raju-Brixon';
+export const COMPANY_EMAIL = 'rustyraju44@gmail.com';
 
 export const CONTACT_NUMBERS: ContactNumber[] = [
   {
@@ -64,7 +65,7 @@ export const CONTACT_NUMBERS: ContactNumber[] = [
     display: '+91 75986 34980',
     tel: '+917598634980',
     whatsapp: '917598634980',
-    desk: 'Mechanical',
+    desk: 'Mechanical & Supervisor',
   },
 ];
 

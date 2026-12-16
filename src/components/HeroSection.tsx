@@ -11,7 +11,7 @@ const PROOF_METRICS = [
   { value: '25', label: 'Core Building & Home Trades' },
   { value: '03', label: 'Direct Project Desk Lines' },
   { value: '100%', label: 'In-House Coordinated Delivery' },
-  { value: '20 Years', label: 'Field Experience' },
+  { value: '10 Years', label: 'Field Experience' },
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onRequestEstimate }) => {
@@ -92,30 +92,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onRequestEstimate }) =
 
           {/* Right Column: Bespoke Rolls-Royce-Inspired Vertical Crest Showcase */}
           <div className="lg:col-span-5 flex items-center justify-center">
-            <div className="w-full max-w-sm bg-[#12151C]/90 border border-[#C99B44]/30 rounded-lg p-8 flex flex-col items-center text-center">
-              <BrixonCrestLogo variant="plaque" className="w-40 sm:w-44 h-auto drop-shadow-2xl" />
-
-              <div className="mt-6 w-full pt-5 border-t border-white/10">
-                <p className="text-xs font-medium tracking-wide text-neutral-400 mb-3">
-                  Direct Project Lines
-                </p>
-                <div className="space-y-1.5">
-                  {CONTACT_NUMBERS.map((num) => (
-                    <a
-                      key={num.id}
-                      href={`tel:${num.tel}`}
-                      className="flex items-center justify-between text-xs py-1 px-2 rounded hover:bg-white/5 transition-colors group"
-                    >
-                      <span className="text-neutral-400 group-hover:text-neutral-200 truncate pr-3">
-                        {num.label}
-                      </span>
-                      <span className="font-[var(--font-mono)] tabular-nums text-[#E6C77A] whitespace-nowrap shrink-0">
-                        {num.display}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </div>
+            <div className="w-full max-w-sm bg-[#12151C]/90 border border-[#C99B44]/30 rounded-lg p-10 flex flex-col items-center justify-center text-center">
+              <BrixonCrestLogo variant="plaque" className="w-44 sm:w-48 h-auto drop-shadow-2xl" />
             </div>
           </div>
         </div>

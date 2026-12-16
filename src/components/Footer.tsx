@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrixonCrestLogo } from './BrixonCrestLogo';
-import { COMPANY_NAME, CONTACT_NUMBERS, SERVICES } from '../data/companyData';
+import { COMPANY_EMAIL, COMPANY_NAME, CONTACT_NUMBERS, SERVICES } from '../data/companyData';
 
 export const Footer: React.FC = () => {
   return (
@@ -40,10 +40,10 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Direct Phone Contacts */}
+          {/* Direct Phone & Email Contacts */}
           <div className="md:col-span-3">
             <h4 className="text-xs font-semibold tracking-wide text-white mb-3">
-              Contact Numbers
+              Contact &amp; Enquiry
             </h4>
             <ul className="space-y-2 text-xs">
               {CONTACT_NUMBERS.map((num) => (
@@ -57,6 +57,15 @@ export const Footer: React.FC = () => {
                   <span className="block text-[11px] text-neutral-500">{num.label}</span>
                 </li>
               ))}
+              <li className="pt-1">
+                <a
+                  href={`mailto:${COMPANY_EMAIL}`}
+                  className="text-xs text-neutral-300 hover:text-[#E6C77A] transition-colors break-all"
+                >
+                  {COMPANY_EMAIL}
+                </a>
+                <span className="block text-[11px] text-neutral-500">Email Enquiry</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -72,8 +81,8 @@ export const Footer: React.FC = () => {
             <a href="#craftsmanship" className="hover:text-neutral-300 transition-colors">
               Craftsmanship
             </a>
-            <a href="#projects" className="hover:text-neutral-300 transition-colors">
-              Projects
+            <a href="#feedback" className="hover:text-neutral-300 transition-colors">
+              Feedback
             </a>
             <a href="#contact" className="hover:text-neutral-300 transition-colors">
               Contact

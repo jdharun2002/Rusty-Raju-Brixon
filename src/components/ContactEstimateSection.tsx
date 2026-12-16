@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Check, Copy, Phone, Send, AlertCircle } from 'lucide-react';
+import { Check, Copy, Mail, Phone, Send, AlertCircle } from 'lucide-react';
 import { BrixonCrestLogo } from './BrixonCrestLogo';
-import { COMPANY_NAME, CONTACT_NUMBERS, SERVICES } from '../data/companyData';
+import { COMPANY_EMAIL, COMPANY_NAME, CONTACT_NUMBERS, SERVICES } from '../data/companyData';
 
 interface ContactEstimateSectionProps {
   selectedTrades: string[];
@@ -17,13 +17,15 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [location, setLocation] = useState('');
   const [areaSqFt, setAreaSqFt] = useState('');
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submittedChannel, setSubmittedChannel] = useState<'whatsapp' | 'email' | null>(null);
 
-  const handleCopyNumber = async (id: string, value: string) => {
+  const handleCopyValue = async (id: string, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedId(id);
@@ -35,53 +37,84 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateFields = (channel: 'whatsapp' | 'email') => {
     setErrorMsg('');
 
     const cleanName = name.trim();
     const digitsOnly = phone.replace(/\D/g, '');
+    const cleanEmail = email.trim();
 
     if (cleanName.length < 2) {
       setErrorMsg('Please enter your name or organization.');
-      return;
+      return false;
     }
 
     if (digitsOnly.length < 10 || digitsOnly.length > 13) {
       setErrorMsg('Please enter a valid 10-digit or +91 contact number.');
-      return;
+      return false;
+    }
+
+    if (channel === 'email' && cleanEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return false;
     }
 
     if (selectedTrades.length === 0) {
-      setErrorMsg('Select at least one work trade for your site estimate.');
-      return;
+      setErrorMsg('Select at least one work trade for your enquiry.');
+      return false;
     }
 
-    const refCode = `RRB-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSubmittedRef(refCode);
+    return true;
   };
 
-  const buildWhatsAppLink = () => {
+  const buildEnquiryText = (refCode?: string | null) => {
     const summaryLines = [
-      `Hello ${COMPANY_NAME}, I would like a site estimate.`,
-      `Ref: ${submittedRef || 'New Inquiry'}`,
+      `Client Enquiry for ${COMPANY_NAME}`,
+      `Ref: ${refCode || submittedRef || 'New Enquiry'}`,
       `Name: ${name.trim()}`,
       `Phone: ${phone.trim()}`,
+      email.trim() ? `Email: ${email.trim()}` : null,
       location.trim() ? `Location: ${location.trim()}` : null,
       areaSqFt.trim() ? `Approx. Area: ${areaSqFt.trim()} sq.ft` : null,
-      `Trades: ${selectedTrades.join(', ')}`,
-      notes.trim() ? `Notes: ${notes.trim()}` : null,
+      `Work Trades: ${selectedTrades.join(', ')}`,
+      notes.trim() ? `Enquiry Details: ${notes.trim()}` : null,
     ].filter(Boolean);
 
+    return summaryLines.join('\n');
+  };
+
+  const buildWhatsAppLink = (refCode?: string | null) => {
     return `https://wa.me/${CONTACT_NUMBERS[0].whatsapp}?text=${encodeURIComponent(
-      summaryLines.join('\n')
+      buildEnquiryText(refCode)
     )}`;
   };
 
+  const buildMailtoLink = (refCode?: string | null) => {
+    const subject = `Project Enquiry — ${COMPANY_NAME} (${selectedTrades.slice(0, 2).join(', ')})`;
+    return `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      buildEnquiryText(refCode)
+    )}`;
+  };
+
+  const handleChannelClick =
+    (channel: 'whatsapp' | 'email') =>
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!validateFields(channel)) {
+        e.preventDefault();
+        return;
+      }
+
+      const refCode = submittedRef || `RRB-${Math.floor(1000 + Math.random() * 9000)}`;
+      setSubmittedRef(refCode);
+      setSubmittedChannel(channel);
+    };
+
   const handleNewEstimate = () => {
     setSubmittedRef(null);
+    setSubmittedChannel(null);
     setName('');
     setPhone('');
+    setEmail('');
     setLocation('');
     setAreaSqFt('');
     setNotes('');
@@ -93,7 +126,7 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
     <section id="contact" className="py-20 lg:py-24 bg-[#0D0F13] text-white">
       <div id="estimate" className="max-w-[1280px] mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Direct Contact Desks (All 3 Contact Numbers) */}
+          {/* Left Column: Direct Contact Desks (All 3 Contact Numbers + Email) */}
           <div className="lg:col-span-5 space-y-8">
             <div>
               <p className="text-xs font-medium tracking-wide text-[#D4A64E] mb-2">
@@ -103,7 +136,7 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                 Speak directly with our project engineers.
               </h2>
               <p className="mt-4 text-sm sm:text-base text-neutral-300 leading-relaxed">
-                Call any of our three dedicated project lines for immediate site inspection scheduling,
+                Call, message on WhatsApp, or email our project desk for site inspection scheduling,
                 material quotes, or turnkey construction planning.
               </p>
             </div>
@@ -132,7 +165,7 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => handleCopyNumber(contact.id, contact.display)}
+                        onClick={() => handleCopyValue(contact.id, contact.display)}
                         className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/15 rounded-md transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C99B44]"
                       >
                         {isCopied ? (
@@ -173,7 +206,7 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Interactive Estimate Request Form */}
+          {/* Right Column: Client Enquiry & Site Estimate Form */}
           <div className="lg:col-span-7 bg-[#F6F5F1] text-[#14161A] rounded-lg p-6 sm:p-9 border border-[#DEDAD2]">
             {submittedRef ? (
               <div className="py-6 space-y-6">
@@ -183,19 +216,26 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                   </div>
                   <div>
                     <p className="text-xs font-medium text-[#8C6622]">
-                      Estimate Summary Prepared · <span className="font-[var(--font-mono)]">{submittedRef}</span>
+                      Enquiry Ready ({submittedChannel === 'email' ? 'Email' : 'WhatsApp'}) ·{' '}
+                      <span className="font-[var(--font-mono)]">{submittedRef}</span>
                     </p>
                     <h3 className="mt-1 font-[var(--font-display)] text-2xl font-semibold text-[#14161A]">
-                      Thank you, {name.trim()}. Your trade list is ready.
+                      Thank you, {name.trim()}. Your enquiry has been prepared.
                     </h3>
                   </div>
                 </div>
 
                 <div className="bg-white border border-[#DEDAD2] rounded-md p-5 space-y-3 text-sm">
                   <div className="flex justify-between gap-4 border-b border-[#ECEAE3] pb-2">
-                    <span className="text-[#646872]">Contact Number</span>
+                    <span className="text-[#646872]">Phone Number</span>
                     <span className="font-[var(--font-mono)] font-medium tabular-nums">{phone.trim()}</span>
                   </div>
+                  {email.trim() && (
+                    <div className="flex justify-between gap-4 border-b border-[#ECEAE3] pb-2">
+                      <span className="text-[#646872]">Your Email</span>
+                      <span className="font-medium text-right">{email.trim()}</span>
+                    </div>
+                  )}
                   {location.trim() && (
                     <div className="flex justify-between gap-4 border-b border-[#ECEAE3] pb-2">
                       <span className="text-[#646872]">Project Site</span>
@@ -211,44 +251,72 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                 </div>
 
                 <p className="text-sm text-[#4A4E57] leading-relaxed">
-                  Send this specification sheet directly to our WhatsApp project desk or call{' '}
-                  <a
-                    href={`tel:${CONTACT_NUMBERS[0].tel}`}
-                    className="font-[var(--font-mono)] font-medium text-[#14161A] underline decoration-[#B58938]"
-                  >
+                  You can also send this enquiry directly via WhatsApp to{' '}
+                  <span className="font-[var(--font-mono)] font-medium text-[#14161A] tabular-nums">
                     {CONTACT_NUMBERS[0].display}
-                  </a>{' '}
-                  referencing <span className="font-[var(--font-mono)] font-medium">{submittedRef}</span>.
+                  </span>{' '}
+                  or by email to{' '}
+                  <span className="font-medium text-[#14161A]">{COMPANY_EMAIL}</span>.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <a
-                    href={buildWhatsAppLink()}
+                    href={buildWhatsAppLink(submittedRef)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#0D0F13] bg-[#D4A64E] hover:bg-[#C3953E] rounded-md transition-colors whitespace-nowrap"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Enquiry on WhatsApp</span>
+                  </a>
+
+                  <a
+                    href={buildMailtoLink(submittedRef)}
                     className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#14161A] hover:bg-[#272B35] rounded-md transition-colors whitespace-nowrap"
                   >
-                    <Send className="w-4 h-4 text-[#D4A64E]" />
-                    <span>Send via WhatsApp</span>
+                    <Mail className="w-4 h-4 text-[#D4A64E]" />
+                    <span>Enquiry via Email</span>
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopyValue('enquiry-copy', buildEnquiryText(submittedRef))}
+                    className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-[#14161A] bg-white hover:bg-[#ECEAE3] border border-[#DEDAD2] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {copiedId === 'enquiry-copy' ? (
+                      <>
+                        <Check className="w-4 h-4 text-[#8C6622]" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        <span>Copy Text</span>
+                      </>
+                    )}
+                  </button>
 
                   <button
                     type="button"
                     onClick={handleNewEstimate}
                     className="px-4 py-3 text-sm font-medium text-[#4A4E57] hover:text-[#14161A] border border-[#DEDAD2] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    Start Another Estimate
+                    New Enquiry
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+              <div className="space-y-6">
                 <div className="border-b border-[#DEDAD2] pb-4">
                   <h3 className="font-[var(--font-display)] text-2xl font-semibold text-[#14161A]">
-                    Request Site Inspection &amp; Estimate
+                    Client Enquiry &amp; Site Estimate Form
                   </h3>
                   <p className="mt-1 text-sm text-[#4A4E57]">
-                    Select the trades required for your property to prepare an itemized project inquiry.
+                    Send your project enquiry directly via WhatsApp (
+                    <span className="font-[var(--font-mono)] text-[#14161A] tabular-nums">
+                      {CONTACT_NUMBERS[0].display}
+                    </span>
+                    ) or Email (<span className="text-[#14161A] font-medium">{COMPANY_EMAIL}</span>).
                   </p>
                 </div>
 
@@ -306,7 +374,7 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
 
                   <div>
                     <label htmlFor="est-phone" className="block text-xs font-semibold text-[#14161A] mb-1.5">
-                      Phone Number
+                      Phone / WhatsApp Number
                     </label>
                     <input
                       id="est-phone"
@@ -320,7 +388,21 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="est-email" className="block text-xs font-semibold text-[#14161A] mb-1.5">
+                      Email Address (Optional)
+                    </label>
+                    <input
+                      id="est-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D5D0C7] rounded-md text-[#14161A] placeholder:text-[#8E929B] focus:outline-none focus:border-[#8C6622] focus:ring-1 focus:ring-[#8C6622]"
+                    />
+                  </div>
+
                   <div>
                     <label htmlFor="est-location" className="block text-xs font-semibold text-[#14161A] mb-1.5">
                       Site Location / City
@@ -330,14 +412,14 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      placeholder="e.g., Madurai / Chennai / Coimbatore"
+                      placeholder="e.g., Madurai / Chennai"
                       className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D5D0C7] rounded-md text-[#14161A] placeholder:text-[#8E929B] focus:outline-none focus:border-[#8C6622] focus:ring-1 focus:ring-[#8C6622]"
                     />
                   </div>
 
                   <div>
                     <label htmlFor="est-area" className="block text-xs font-semibold text-[#14161A] mb-1.5">
-                      Approximate Area (sq.ft)
+                      Approx. Area (sq.ft)
                     </label>
                     <input
                       id="est-area"
@@ -352,7 +434,7 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
 
                 <div>
                   <label htmlFor="est-notes" className="block text-xs font-semibold text-[#14161A] mb-1.5">
-                    Project Brief (Optional)
+                    Enquiry Details (Optional)
                   </label>
                   <textarea
                     id="est-notes"
@@ -374,18 +456,28 @@ export const ContactEstimateSection: React.FC<ContactEstimateSectionProps> = ({
                   </div>
                 )}
 
-                <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#0D0F13] bg-[#D4A64E] hover:bg-[#C3953E] rounded-md transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14161A]"
+                <div className="pt-1 flex flex-wrap items-center gap-3">
+                  <a
+                    href={buildWhatsAppLink()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleChannelClick('whatsapp')}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-[#0D0F13] bg-[#D4A64E] hover:bg-[#C3953E] rounded-md transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14161A]"
                   >
-                    <span>Prepare Estimate Request</span>
-                  </button>
-                  <span className="text-xs text-[#646872]">
-                    Zero obligation · Direct engineer callback
-                  </span>
+                    <Send className="w-4 h-4" />
+                    <span>Enquiry via WhatsApp (+91 89730 32916)</span>
+                  </a>
+
+                  <a
+                    href={buildMailtoLink()}
+                    onClick={handleChannelClick('email')}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white bg-[#14161A] hover:bg-[#272B35] rounded-md transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6622]"
+                  >
+                    <Mail className="w-4 h-4 text-[#D4A64E]" />
+                    <span>Enquiry via Email</span>
+                  </a>
                 </div>
-              </form>
+              </div>
             )}
           </div>
         </div>
